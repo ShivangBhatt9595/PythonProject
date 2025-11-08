@@ -1,0 +1,107 @@
+print("24 Shivang Bhatt")
+
+import time
+import speech_recognition as sr
+import pyautogui
+import pyttsx3
+import pywhatkit
+import datetime
+import webbrowser
+import os
+from ctypes import cast, POINTER
+from comtypes import CLSCTX_ALL
+from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+
+engine = pyttsx3.init()
+engine.setProperty('rate', 170)
+
+def speak(text):
+    engine.say(text)
+    engine.runAndWait()
+
+def take_command():
+    r = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("Listening...")
+        r.adjust_for_ambient_noise(source, duration=0.5)
+        r.energy_threshold = 400
+        r.pause_threshold = 0.6
+        audio = r.listen(source)
+
+    try:
+        print("Recognizing...")
+        query = r.recognize_google(audio, language='en-in')
+        print(f"You said: {query}\n")
+    except:
+        print("Didn't catch that, say again...")
+        return "None"
+    return query.lower()
+
+def change_volume(level):
+    if level == "up":
+        pyautogui.press("volumeup")
+    elif level == "down":
+        pyautogui.press("volumedown")
+
+def run_sky():
+    command = take_command()
+
+    if command == "none":
+        return
+
+    if "play" in command:
+        song = command.replace("play", "").strip()
+        speak("Playing " + song)
+        pywhatkit.playonyt(song)
+        time.sleep(0.8)
+
+    elif "time" in command:
+        current_time = datetime.datetime.now().strftime('%I:%M %p')
+        speak("The time is " + current_time)
+        time.sleep(0.8)
+
+    elif "open chrome" in command:
+        speak("Opening Chrome")
+        os.startfile(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+        time.sleep(0.8)
+
+    elif "open youtube" in command:
+        speak("Opening YouTube")
+        webbrowser.open("https://youtube.com")
+        time.sleep(0.8)
+
+    elif "open google" in command:
+        speak("Opening Google")
+        webbrowser.open("https://google.com")
+        time.sleep(0.8)
+
+    elif "volume up" in command:
+        speak("Increasing volume")
+        change_volume("up")
+        time.sleep(0.8)
+
+    elif "volume down" in command:
+        speak("Decreasing volume")
+        change_volume("down")
+        time.sleep(0.8)
+
+    elif "search" in command:
+        data = command.replace("search", "").strip()
+        speak("Searching " + data)
+        pywhatkit.search(data)
+        time.sleep(0.8)
+
+    elif "exit" in command or "bye" in command or "sleep" in command:
+        speak("Okay, shutting down. Goodbye Shivang.")
+        exit()
+    
+    elif "shutdown" in command in command:
+        speak("Shutting down your system. Goodbye Shivang.")
+        os.system("shutdown /s /t 5")
+
+    else:
+        speak("Sorry, can you repeat that?")
+        time.sleep(0.8)
+
+while True:
+    run_sky()
